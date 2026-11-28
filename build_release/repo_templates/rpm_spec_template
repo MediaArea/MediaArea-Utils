@@ -93,11 +93,7 @@ case `arch` in
         ;;
 esac
 
-if test "$DIST" = "openSUSE" && test "$ARCH" = "ppc64le" ; then
-    VERSION="Factory_PowerPC"
-elif test "$DIST" = "openSUSE" && test "$ARCH" = "aarch64" -o "$ARCH" = "armv7l" ; then
-    VERSION="Factory_ARM"
-elif test "$DIST" = "openSUSE" && test -z "${VERSION%%????????}" ; then
+if test "$DIST" = "openSUSE" && test -z "${VERSION%%????????}" ; then
     VERSION="Tumbleweed"
 elif test "$DIST" = "openSUSE" && grep -q '^NAME=\"\?openSUSE Leap\"\?$' ; then
     VERSION="Leap_$VERSION"
@@ -110,10 +106,20 @@ fi
 
 case "$DIST" in
     openSUSE|SLE)
+        REPO_VERSION="$VERSION"
+        ;;
+    *)
+        # Keep the package manager variable literal for direct YUM/DNF paths.
+        REPO_VERSION='$releasever'
+        ;;
+esac
+
+case "$DIST" in
+    openSUSE|SLE)
         cat > %{_sysconfdir}/zypp/repos.d/repo-REPO_NAME.repo <<EOF
 [REPO_NAME]
 name=MediaArea.net SARL software repository for rpm based distributions - $ARCH
-baseurl=REPO_URL/${DIST}_${VERSION}/${ARCH}
+baseurl=REPO_URL/${DIST}_${REPO_VERSION}/${ARCH}
 enabled=1
 gpgcheck=1
 autorefresh=1
@@ -124,7 +130,7 @@ EOF
         cat > %{_sysconfdir}/yum.repos.d/repo-REPO_NAME.repo <<EOF
 [REPO_NAME]
 name=MediaArea.net SARL software repository for rpm based distributions - $ARCH
-baseurl=REPO_URL/${DIST}_${VERSION}/${ARCH}
+baseurl=REPO_URL/${DIST}_${REPO_VERSION}/${ARCH}
 enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/GPG-KEY-REPO_NAME
