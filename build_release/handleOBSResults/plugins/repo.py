@@ -4,6 +4,7 @@
 from . import base
 
 import pathlib
+import shlex
 import os
 
 class HandleOBSResultsPlugin(base.HandleOBSResultsPlugin):
@@ -13,7 +14,7 @@ class HandleOBSResultsPlugin(base.HandleOBSResultsPlugin):
         self.plugin_info('loaded')
 
         self.output_script = self.config.get('output_script', 'repo_export.sh')
-        self.repo_script = self.config.get('repo_script', 'Repo.py')
+        self.repo_script = self.config.get('repo_script', 'repo.py')
 
         try:
             os.remove(self.output_script)
@@ -34,6 +35,6 @@ class HandleOBSResultsPlugin(base.HandleOBSResultsPlugin):
 
         try:
             with open(self.output_script, 'a') as output:
-                output.write(f"python2 {self.repo_script} {os.path.join(filepath, filename)} {package} {arch} {dist} {'release' if self.project.get('release', False) else 'snapshots'}\n")
+                output.write(f"python3 {shlex.quote(self.repo_script)} {shlex.quote(os.path.join(filepath, filename))} {shlex.quote(package)} {shlex.quote(arch)} {shlex.quote(dist)}{' --release' if self.project.get('release', False) else ''}\n")
         except:
             self.plugin_error(f"unable to add package '{filename}' to export script")
