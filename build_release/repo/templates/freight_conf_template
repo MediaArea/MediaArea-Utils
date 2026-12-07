@@ -1,0 +1,9 @@
+VARLIB="LIB_DIR"
+VARCACHE="CACHE_DIR"
+
+ORIGIN="MediaArea"
+LABEL="MediaArea"
+
+CACHE="on"
+
+ARCHS="ARCHS_LIST"

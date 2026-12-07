@@ -50,7 +50,8 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -y wget \
                                                       libzstd-dev \
                                                       zlib1g-dev \
                                                       rpm \
-                                                      software-properties-common
+                                                      software-properties-common \
+                                                      cpanminus
 
 # PHP 7.3
 RUN DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:ondrej/php
@@ -84,6 +85,12 @@ RUN mkdir createrepo_c/build
 RUN cd createrepo_c/build && cmake -DCMAKE_INSTALL_PREFIX=/usr -DENABLE_DRPM=OFF -DWITH_ZCHUNK=OFF -DWITH_LIBMODULEMD=OFF ..
 RUN cd createrepo_c/build && make install
 RUN rm -fr createrepo_c
+
+# urpmi and rpmtools
+RUN cpanm --notest ExtUtils::PkgConfig ExtUtils::Depends MDV::Packdrakeng
+RUN cpanm --notest URPM
+RUN cpanm --notest rpmtools
+RUN rm -fr /root/.cpan /root/.cpanm
 
 # osc
 RUN git clone https://github.com/openSUSE/osc.git -b 1.9.2
