@@ -1,12 +1,14 @@
 #!/bin/sh
 set -e
 
-debian="DEBIAN_RELEASES"
-ubuntu="UBUNTU_RELEASES"
-raspbian="RASPBIAN_RELEASES"
+VERSION_CODENAME=""
+UBUNTU_CODENAME=""
+DEBIAN_CODENAME=""
 
 eval `grep ^ID= /etc/os-release`
-eval `grep ^VERSION_ID= /etc/os-release`
+eval `grep ^VERSION_CODENAME= /etc/os-release`
+eval `grep ^UBUNTU_CODENAME= /etc/os-release`
+eval `grep ^DEBIAN_CODENAME= /etc/os-release`
 
 if ! test "$ID" = "debian" -o "$ID" = "ubuntu" -o "$ID" = "raspbian" -o "$ID" = "linuxmint" ; then
     echo "ERROR: unable to identify OS, guessing ubuntu"
@@ -16,37 +18,36 @@ fi
 case "$ID" in
     "debian")
         DISTRIBUTION=debian
-        CODENAME=`echo $debian | grep -o "$VERSION_ID:[a-z]\+" | cut -d: -f2`
+        CODENAME=${VERSION_CODENAME:-$DEBIAN_CODENAME}
         ;;
     "ubuntu")
         DISTRIBUTION=ubuntu
-        CODENAME=`echo $ubuntu | grep -o "$VERSION_ID:[a-z]\+" | cut -d: -f2`
+        CODENAME=${UBUNTU_CODENAME:-$VERSION_CODENAME}
         ;;
     "raspbian")
         DISTRIBUTION=raspbian
-        CODENAME=`echo $raspbian | grep -o "$VERSION_ID:[a-z]\+" | cut -d: -f2`
+        CODENAME=${VERSION_CODENAME:-$UBUNTU_CODENAME}
         ;;
     "linuxmint")
         DISTRIBUTION=ubuntu
-        eval `grep UBUNTU_CODENAME= /etc/os-release`
-        CODENAME=$UBUNTU_CODENAME
+        CODENAME=${UBUNTU_CODENAME:-$VERSION_CODENAME}
         ;;
 esac
 
 if test -z "$CODENAME" ; then
-    case "$DISTRIBUTION" in
-        "debian")
-            CODENAME=`echo $debian | grep -o '[^:]*$'`
-            ;;
-        "ubuntu")
-            CODENAME=`echo $ubuntu | grep -o '[^:]*$'`
-            ;;
-        "raspbian")
-            CODENAME=`echo $raspbian | grep -o '[^:]*$'`
-            ;;
-    esac
+    if command -v lsb_release >/dev/null 2>&1 ; then
+        CODENAME=`lsb_release -sc`
+    fi
+fi
 
-    echo "ERROR: unable to identify $DISTRIBUTION version, guessing $CODENAME"
+if test -z "$CODENAME" ; then
+    eval `grep ^VERSION= /etc/os-release`
+    CODENAME=`echo "$VERSION" | sed -n 's/.*(\([^)]*\)).*/\1/p' | tr '[:upper:]' '[:lower:]' | cut -d' ' -f1`
+fi
+
+if test -z "$CODENAME" ; then
+    echo "ERROR: unable to identify $DISTRIBUTION codename"
+    exit 1
 fi
 
 mkdir -p /etc/apt/sources.list.d

@@ -424,35 +424,6 @@ class Repo:
         ]
         return self.run(command)
 
-    def deb_releases(self, prefixes: object, uppercase: bool = False) -> str:
-        """
-        Formats the Debian versions and code names list used by the activation package postinst script.
-
-        Args:
-            prefixes (object): A prefix or a tuple of prefixes identifying the distributions.
-            uppercase (bool): Set to True when the whole version number is used as is (Ubuntu).
-
-        Returns:
-            str: A comma separated list of 'version:codename' items.
-        """
-        releases = []
-
-        for name, codename in self.config.get('deb_names', {}).items():
-            if not name.startswith(prefixes):
-                continue
-
-            parts = re.split('_|\\.', name)
-            if uppercase:
-                version = name.split('_')[-1].upper()
-            elif '.' in name:
-                version = parts[-2]
-            else:
-                version = parts[-1]
-
-            releases.append(f'{version}:{codename}')
-
-        return ','.join(releases)
-
     def add_deb_package(self) -> None:
         """
         Adds a DEB package to the repository.
@@ -541,9 +512,6 @@ class Repo:
 
         deb_postinst = self.read_template('deb_postinst_template')
         deb_postinst = deb_postinst.replace('REPO_NAME', repo)
-        deb_postinst = deb_postinst.replace('DEBIAN_RELEASES', self.deb_releases('Debian_'))
-        deb_postinst = deb_postinst.replace('UBUNTU_RELEASES', self.deb_releases(('Ubuntu_', 'xUbuntu_'), True))
-        deb_postinst = deb_postinst.replace('RASPBIAN_RELEASES', self.deb_releases('Raspbian_'))
         deb_postinst = deb_postinst.replace('REPO_URL', self.config['repo_url'])
         deb_postinst = deb_postinst.replace('SNAPSHOT', '' if self.config['runtime']['release'] else '-snapshots')
 
