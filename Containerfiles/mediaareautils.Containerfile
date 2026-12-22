@@ -53,15 +53,15 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -y wget \
                                                       software-properties-common \
                                                       cpanminus
 
-# PHP 7.3
+# PHP 8.5
 RUN DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:ondrej/php
 RUN DEBIAN_FRONTEND=noninteractive apt-get update -y
-RUN DEBIAN_FRONTEND=noninteractive apt-get install -y php7.3-cli php7.3-mbstring php7.3-curl php7.3-xml php7.3-gd php7.3-mysql
-RUN DEBIAN_FRONTEND=noninteractive update-alternatives --set php /usr/bin/php7.3
+RUN DEBIAN_FRONTEND=noninteractive apt-get install -y php8.5-cli php8.5-mbstring php8.5-curl php8.5-xml php8.5-intl php8.5-gd php8.5-mysql
+RUN DEBIAN_FRONTEND=noninteractive update-alternatives --set php /usr/bin/php8.5
 
 # composer
 RUN curl -L https://getcomposer.org/installer -o composer-setup.php
-RUN php composer-setup.php --2.2 --install-dir=/usr/local/bin --filename=composer
+RUN php composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
 #  mysql-connector-python is needed by handleOBSResults.py db plugin
 RUN pip3 install mysql-connector-python
