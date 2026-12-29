@@ -51,7 +51,8 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -y wget \
                                                       zlib1g-dev \
                                                       rpm \
                                                       software-properties-common \
-                                                      cpanminus
+                                                      cpanminus \
+                                                      zip
 
 # PHP 8.5
 RUN DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:ondrej/php
