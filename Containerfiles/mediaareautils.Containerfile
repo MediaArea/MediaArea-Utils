@@ -52,7 +52,9 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get install -y wget \
                                                       rpm \
                                                       software-properties-common \
                                                       cpanminus \
-                                                      zip
+                                                      zip \
+                                                      llvm \
+                                                      python3-wheel
 
 # PHP 8.5
 RUN DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:ondrej/php
@@ -66,6 +68,9 @@ RUN php composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
 #  mysql-connector-python is needed by handleOBSResults.py db plugin
 RUN pip3 install mysql-connector-python
+
+# setuptools and wheel are needed to build PyPI packages
+RUN pip3 install --upgrade setuptools==78.1.1 wheel
 
 RUN curl -LO http://fr.archive.ubuntu.com/ubuntu/pool/main/a/automake-1.16/automake_1.16.5-1.3_all.deb
 RUN DEBIAN_FRONTEND=noninteractive dpkg -i automake_1.16.5-1.3_all.deb
